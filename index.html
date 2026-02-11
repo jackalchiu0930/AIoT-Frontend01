@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIoT Platform 控制面板</title>
+    <style>
+        /* 1. 背景設定 */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: url('Bg_JackalAIoT.jpg') no-content center center fixed;
+            background-size: cover;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* 2. 主容器：玻璃擬態卡片 */
+        .container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 25px; /* 圓角設計 */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2); /* 陰影設計 */
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        h2 { color: #1a3a5a; margin-bottom: 25px; }
+
+        /* 3. 通用元件樣式 (長方形、圓角、陰影) */
+        .ui-element {
+            width: 100%;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 12px; /* 四角圓角 */
+            border: none;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* 元件陰影 */
+        }
+
+        /* 按鈕樣式 */
+        .btn {
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-blue { background: linear-gradient(135deg, #007aff, #0051a8); }
+        .btn-green { background: linear-gradient(135deg, #34c759, #248a3d); }
+        .btn-dark { background: linear-gradient(135deg, #1c1c1e, #3a3a3c); }
+
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); }
+
+        /* 輸入框樣式 */
+        input[type="text"] {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            color: #333;
+        }
+
+        /* 數字顯示框 */
+        .display-box {
+            background: #ffffff;
+            border: 2px dashed #007aff;
+            color: #007aff;
+            font-size: 24px;
+            font-weight: bold;
+            min-height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 隱藏原生檔案選取，改用漂亮的按鈕觸發 */
+        #fileInput { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>AIoT 控制面板</h2>
+
+    <div id="numberDisplay" class="ui-element display-box">等待請求...</div>
+
+    <button class="ui-element btn btn-blue" onclick="getRandomNumber()">請求隨機數字 (Button01)</button>
+
+    <hr style="margin: 20px 0; opacity: 0.2;">
+
+    <input type="text" id="userDataInput" class="ui-element" placeholder="輸入文字/數字/符號...">
+    <button class="ui-element btn btn-dark" onclick="submitUserData()">提交數據數據</button>
+
+    <hr style="margin: 20px 0; opacity: 0.2;">
+
+    <input type="file" id="fileInput" onchange="uploadFile(this.files[0])">
+    <button class="ui-element btn btn-green" onclick="document.getElementById('fileInput').click()">上傳文件 (Button02)</button>
+</div>
+
+<script>
+    const API_URL = "https://你的Render網址.onrender.com"; // 👈 請務必修改為你的 Render 後端網址
+
+    // 功能 2.1 & 2.3: 獲取隨機數並顯示
+    async function getRandomNumber() {
+        try {
+            const response = await fetch(`${API_URL}/list`);
+            const data = await response.json();
+            document.getElementById('numberDisplay').innerText = data;
+        } catch (error) {
+            console.error('Error:', error);
+            alert('請求失敗');
+        }
+    }
+
+    // 功能 2.2: 提交輸入框數據
+    async function submitUserData() {
+        const content = document.getElementById('userDataInput').value;
+        if (!content) return alert('請先輸入內容');
+
+        try {
+            const response = await fetch(`${API_URL}/list`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: "User", age: 0, note: content }) // 配合 UserInfo 結構
+            });
+            const data = await response.json();
+            alert('提交成功！回傳 ID: ' + data);
+        } catch (error) {
+            alert('提交失敗');
+        }
+    }
+
+    // 功能 2.1: 提交文件上傳
+    async function uploadFile(file) {
+        if (!file) return;
+        
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const response = await fetch(`${API_URL}/upload`, {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            alert('文件上傳成功: ' + data.filename);
+        } catch (error) {
+            alert('文件上傳失敗');
+        }
+    }
+</script>
+
+</body>
+</html>
