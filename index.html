@@ -13,40 +13,44 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: url('./Bg_JackalAIoT.jpg') no-content center center fixed;
+            /* 確保路徑正確且背景覆蓋全螢幕 */
+            background: url('./Bg_JackalAIoT.jpg') no-repeat center center fixed;
             background-size: cover;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a; /* 圖片載入前的底色 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
-        /* 2. 主容器：玻璃擬態卡片 */
+        /* 2. 主容器：強化玻璃擬態感 */
         .container {
-            background: rgba(255, 255, 255, 0.1); /* 調整為透明玻璃感 */
-            backdrop-filter: blur(10px);
+            /* 修改為更透明的背景，讓 AIoT 背景圖透出來 */
+            background: rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
             padding: 40px;
-            border-radius: 25px; /* 圓角設計 */
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2); /* 陰影設計 */
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
             width: 90%;
             max-width: 450px;
             text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        h2 { color: #1a3a5a; margin-bottom: 25px; }
+        /* 標題改為白色以利在深色圖上閱讀 */
+        h2 { color: #ffffff; margin-bottom: 25px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
 
-        /* 3. 通用元件樣式 (長方形、圓角、陰影) */
+        /* 3. 通用元件樣式 */
         .ui-element {
             width: 100%;
             padding: 15px;
             margin: 12px 0;
-            border-radius: 12px; /* 四角圓角 */
+            border-radius: 12px;
             border: none;
             box-sizing: border-box;
             font-size: 16px;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* 元件陰影 */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
         }
 
-        /* 按鈕樣式 */
         .btn {
             cursor: pointer;
             font-weight: bold;
@@ -57,31 +61,30 @@
 
         .btn-blue { background: linear-gradient(135deg, #007aff, #0051a8); }
         .btn-green { background: linear-gradient(135deg, #34c759, #248a3d); }
-        .btn-dark { background: linear-gradient(135deg, #1c1c1e, #3a3a3c); }
+        .btn-dark { background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255,255,255,0.2); }
 
         .btn:active { transform: translateY(2px); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); }
 
-        /* 輸入框樣式 */
         input[type="text"] {
-            background: #f8f9fa;
+            background: rgba(255, 255, 255, 0.9);
             border: 1px solid #dee2e6;
             color: #333;
         }
 
-        /* 數字顯示框 */
+        /* 數字顯示框優化 */
         .display-box {
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.2);
             border: 2px dashed #007aff;
             color: #007aff;
-            font-size: 24px;
+            font-size: 28px;
             font-weight: bold;
-            min-height: 40px;
+            min-height: 50px;
             display: flex;
             justify-content: center;
             align-items: center;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
         }
 
-        /* 隱藏原生檔案選取，改用漂亮的按鈕觸發 */
         #fileInput { display: none; }
     </style>
 </head>
@@ -94,33 +97,37 @@
 
     <button class="ui-element btn btn-blue" onclick="getRandomNumber()">請求隨機數字 (Button01)</button>
 
-    <hr style="margin: 20px 0; opacity: 0.2;">
+    <hr style="margin: 20px 0; opacity: 0.1; border: 0.5px solid white;">
 
     <input type="text" id="userDataInput" class="ui-element" placeholder="輸入文字/數字/符號...">
     <button class="ui-element btn btn-dark" onclick="submitUserData()">提交數據數據</button>
 
-    <hr style="margin: 20px 0; opacity: 0.2;">
+    <hr style="margin: 20px 0; opacity: 0.1; border: 0.5px solid white;">
 
     <input type="file" id="fileInput" onchange="uploadFile(this.files[0])">
     <button class="ui-element btn btn-green" onclick="document.getElementById('fileInput').click()">上傳文件 (Button02)</button>
 </div>
 
 <script>
-    const API_URL = "https://jackalchiu.onrender.com"; // 👈 請務必修改為你的 Render 後端網址
+    /* 修正：直接使用您的實體後端網址 */
+    const API_URL = "https://jackalchiu.onrender.com";
 
-    // 功能 2.1 & 2.3: 獲取隨機數並顯示
+    // 獲取隨機數
     async function getRandomNumber() {
+        const display = document.getElementById('numberDisplay');
+        display.innerText = "請求中...";
         try {
+            /* 配合您的後端 API 結構 */
             const response = await fetch(`${API_URL}/list`);
             const data = await response.json();
-            document.getElementById('numberDisplay').innerText = data;
+            display.innerText = data;
         } catch (error) {
             console.error('Error:', error);
-            alert('請求失敗');
+            display.innerText = "連線失敗";
         }
     }
 
-    // 功能 2.2: 提交輸入框數據
+    // 提交輸入框數據
     async function submitUserData() {
         const content = document.getElementById('userDataInput').value;
         if (!content) return alert('請先輸入內容');
@@ -129,7 +136,7 @@
             const response = await fetch(`${API_URL}/list`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name: "User", age: 0, note: content }) // 配合 UserInfo 結構
+                body: JSON.stringify({ name: "User", age: 0, note: content })
             });
             const data = await response.json();
             alert('提交成功！回傳 ID: ' + data);
@@ -138,7 +145,7 @@
         }
     }
 
-    // 功能 2.1: 提交文件上傳
+    // 提交文件上傳
     async function uploadFile(file) {
         if (!file) return;
         
@@ -159,7 +166,4 @@
 </script>
 
 </body>
-
 </html>
-
-
